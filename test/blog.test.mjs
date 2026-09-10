@@ -208,3 +208,41 @@ test('the card carries creator and duration, and nothing else in its meta line',
   const html = renderPage({ items, topics: [] });
   assert.ok(html.includes('<p class="card__meta">Dr. Ken Berry · 22:23</p>'));
 });
+
+/* ---------- the way back out of the portal's frame ---------- */
+
+test('the back link carries target="_top", or it loads the portal inside the frame', () => {
+  const html = renderPage({ items: [], topics: [] });
+  assert.ok(
+    html.includes('<a class="back" href="https://askcarnivores.com" target="_top">'),
+    'the link, its destination and _top are one assertion on purpose: any one of ' +
+      'them alone still renders a link that looks right and behaves wrong',
+  );
+  assert.ok(html.includes('← Back to creators'));
+});
+
+test('the back link is a link, not a script — history.back() would move the frame', () => {
+  const html = renderPage({ items: [], topics: [] });
+  // "history.back" DOES appear on the page, inside the comment that explains why
+  // it is not used, so the assertion cannot be a whole-page search for the word.
+  // What must be absent is a handler: no script, no onclick, no javascript: href.
+  assert.ok(!html.includes('<script'));
+  assert.ok(!html.includes('onclick'));
+  assert.ok(!html.includes('javascript:'));
+  assert.ok(
+    html.includes('do not'),
+    'the comment saying why it is _top and not a script has to survive too',
+  );
+});
+
+test('the back link is above the heading, where a back control belongs', () => {
+  const html = renderPage({ items: [], topics: [] });
+  assert.ok(html.indexOf('class="back"') < html.indexOf('<header class="head">'));
+});
+
+test('the back link opens no tab: it is a same-site return, not an outbound link', () => {
+  const html = renderPage({ items: [], topics: [] });
+  const link = html.slice(html.indexOf('<a class="back"'), html.indexOf('</a>', html.indexOf('<a class="back"')));
+  assert.ok(!link.includes('_blank'));
+  assert.ok(!link.includes('rel='));
+});
