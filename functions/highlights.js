@@ -112,10 +112,13 @@ async function getBlog(env, ctx) {
 }
 
 export async function onRequestGet(context) {
-  const { env } = context;
+  const { env, request } = context;
 
   const blog = await getBlog(env, context);
-  const html = renderPage({ items: blog?.items ?? [], topics: curation.topics });
+  // ?lang=el comes from the portal's Greek /gr/highlights/ frame; it changes
+  // the back link only. renderPage() treats anything but "el" as English.
+  const lang = new URL(request.url).searchParams.get('lang');
+  const html = renderPage({ items: blog?.items ?? [], topics: curation.topics, lang });
 
   return new Response(html, { status: 200, headers: securityHeaders() });
 }
