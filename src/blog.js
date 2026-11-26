@@ -230,7 +230,19 @@ function card(item, topics) {
  * That is the point of rendering here rather than in the browser — inside the
  * portal's frame, on a phone, this costs one request and no JavaScript.
  */
-export function renderPage({ items = [], topics = [] } = {}) {
+/* The way back is the one string on this page that depends on who framed it.
+   The portal's Greek /gr/highlights/ frames this same page with ?lang=el, and
+   a Greek reader sent to the English directory has been sent to the wrong
+   half of the site. Only the back link changes: the list itself is the same
+   list in both frames. Anything other than exactly "el" is English, so a
+   stray or mistyped value can never produce a broken link. */
+const BACK = {
+  en: { href: 'https://askcarnivores.com', label: '← Back to creators' },
+  el: { href: 'https://askcarnivores.com/gr/', label: '← Πίσω στους δημιουργούς' },
+};
+
+export function renderPage({ items = [], topics = [], lang = 'en' } = {}) {
+  const back = BACK[lang === 'el' ? 'el' : 'en'];
   const cards = items.length
     ? `<ul class="cards">\n${items.map((item) => card(item, topics)).join('\n')}\n    </ul>`
     : `<p class="empty">Nothing here yet. Check back soon.</p>`;
@@ -372,7 +384,7 @@ export function renderPage({ items = [], topics = [] } = {}) {
          loads the portal as the whole page; on the bare bot URL the same link
          simply goes to the directory. Correct in both contexts — do not
          "simplify" it to a script. -->
-    <a class="back" href="https://askcarnivores.com" target="_top">← Back to creators</a>
+    <a class="back" href="${back.href}" target="_top"${back === BACK.el ? ' lang="el"' : ''}>${back.label}</a>
 
     <header class="head">
       <h1>Highlights</h1>

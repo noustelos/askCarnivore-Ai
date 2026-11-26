@@ -2495,9 +2495,13 @@ test/scan.test.mjs test/sheet.test.mjs test/blog.test.mjs` (το
   Sheet**, χωρίς αλλαγή κώδικα. Η αστοχία κρατάει τη λίστα του θέματος και το
   λέει, οπότε είναι honest-unmatched, όχι σφάλμα.
 - **2026-09-10** — **«← Back to creators» στο `/highlights`** (branch
-  `highlights-back`, **δεν έχει γίνει merge** — περιμένει live έλεγχο). Ένα link
+  `highlights-back`, tip `8647500`, merge `00ff105` στις 26/11/2026). Ένα link
   στην κορυφή της σελίδας, πάνω από το `<header class="head">`, προς
-  `https://askcarnivores.com`. Αγγλικά μόνο, όπως η σελίδα.
+  `https://askcarnivores.com`.
+  - **Ελληνικά από 26/11/2026:** το `/gr/highlights/` του portal κάνει frame το
+    `/highlights?lang=el`, και τότε το link γράφει «← Πίσω στους δημιουργούς» και
+    πάει στο `https://askcarnivores.com/gr/`. Αλλάζει **μόνο** το link· η λίστα
+    μένει ίδια. Οτιδήποτε άλλο εκτός από ακριβώς `el` δίνει το αγγλικό.
   - **`target="_top"`, και αυτό είναι ΟΛΟ το feature.** Η σελίδα σερβίρεται μέσα
     στο iframe του portal (`askcarnivores.com/highlights/`). Χωρίς `_top` το link
     φορτώνει το portal **μέσα** στο frame — portal μέσα σε portal, και η σελίδα

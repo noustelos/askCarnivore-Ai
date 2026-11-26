@@ -246,3 +246,23 @@ test('the back link opens no tab: it is a same-site return, not an outbound link
   assert.ok(!link.includes('_blank'));
   assert.ok(!link.includes('rel='));
 });
+
+/* ---------- the way back, in Greek, from the portal's /gr/highlights/ ---------- */
+
+test('lang=el sends the back link to the Greek directory, in Greek, still _top', () => {
+  const html = renderPage({ items: [], topics: [], lang: 'el' });
+  assert.ok(
+    html.includes('<a class="back" href="https://askcarnivores.com/gr/" target="_top" lang="el">← Πίσω στους δημιουργούς</a>'),
+  );
+  assert.ok(!html.includes('Back to creators'));
+});
+
+test('anything but exactly "el" is the English back link', () => {
+  for (const lang of [undefined, null, '', 'en', 'EL', 'gr', 'el-GR', '<script>']) {
+    const html = renderPage({ items: [], topics: [], lang });
+    assert.ok(
+      html.includes('<a class="back" href="https://askcarnivores.com" target="_top">← Back to creators</a>'),
+      `lang=${String(lang)}`,
+    );
+  }
+});
