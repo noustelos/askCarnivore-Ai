@@ -2494,6 +2494,40 @@ test/scan.test.mjs test/sheet.test.mjs test/blog.test.mjs` (το
   μόνο 6 θέματα έχουν γραμμές στο Sheet — και **ωριμάζει όσο γεμίζει το
   Sheet**, χωρίς αλλαγή κώδικα. Η αστοχία κρατάει τη λίστα του θέματος και το
   λέει, οπότε είναι honest-unmatched, όχι σφάλμα.
+- **2026-09-10** — **«← Back to creators» στο `/highlights`** (branch
+  `highlights-back`, **δεν έχει γίνει merge** — περιμένει live έλεγχο). Ένα link
+  στην κορυφή της σελίδας, πάνω από το `<header class="head">`, προς
+  `https://askcarnivores.com`. Αγγλικά μόνο, όπως η σελίδα.
+  - **`target="_top"`, και αυτό είναι ΟΛΟ το feature.** Η σελίδα σερβίρεται μέσα
+    στο iframe του portal (`askcarnivores.com/highlights/`). Χωρίς `_top` το link
+    φορτώνει το portal **μέσα** στο frame — portal μέσα σε portal, και η σελίδα
+    δείχνει σωστή. Με `_top` βγαίνει από το frame και φορτώνει το portal ως
+    ολόκληρη σελίδα· στο γυμνό `askcarnivore.com/highlights` το ίδιο link πάει
+    απλώς στο directory. Σωστό και στα δύο περιβάλλοντα, ένα link.
+  - **ΟΧΙ `history.back()`.** Θα κουνούσε το iframe, όχι τη σελίδα γύρω του — και
+    δεν δουλεύει καθόλου για όποιον μπήκε κατευθείαν στο URL. Ο λόγος είναι
+    γραμμένος σε σχόλιο **δίπλα στο link** μέσα στο [src/blog.js](src/blog.js),
+    ώστε να μην «απλοποιηθεί» σε script αργότερα. Η σελίδα δεν στέλνει
+    JavaScript και συνεχίζει να μη στέλνει.
+  - **Καμία αλλαγή σε headers, CSP ή route.** Το `securityHeaders()` δίνει ήδη
+    `style-src 'unsafe-inline'` (εκεί ζει όλο το CSS αυτής της σελίδας) και ένα
+    link δεν χρειάζεται directive. Χωρίς `rel` και χωρίς `target="_blank"`:
+    είναι επιστροφή στο ίδιο σύμπλεγμα, όχι εξωτερικό link σε νέα καρτέλα — ο
+    κανόνας του portal για `rel="noopener"` αφορά τα outbound creator links.
+  - Style διακριτικό (`--rule` + `--fg-soft`, το accent μόνο στο hover/focus),
+    `min-height: 2.75rem` για tap target — navigation, όχι CTA.
+  - **⚠ Το markup ΔΕΝ είναι στο `functions/highlights.js`.** Εκείνο διαβάζει το
+    sheet και καλεί `renderPage()`· ολόκληρο το HTML ζει στο `src/blog.js`.
+  - **⚠ Ένα backtick σε σχόλιο μέσα στο template literal σπάει το module.** Το
+    HTML της σελίδας είναι template string· το `` `_top` `` σε markdown στυλ
+    τερμάτισε τη συμβολοσειρά και το `node --test` έβγαλε `SyntaxError`. Το
+    σχόλιο γράφεται χωρίς backticks.
+  - Τέσσερα tests στο [test/blog.test.mjs](test/blog.test.mjs): το `_top` μαζί με
+    τον προορισμό σε **μία** assertion (χωριστά, το καθένα περνάει ενώ το link
+    συμπεριφέρεται λάθος), η θέση πάνω από το `<header>`, η απουσία handler, και
+    η απουσία `_blank`/`rel`. Ο έλεγχος «δεν υπάρχει script» δεν μπορεί να ψάξει
+    τη λέξη `history.back` σε όλη τη σελίδα — υπάρχει, μέσα στο σχόλιο που
+    εξηγεί γιατί δεν χρησιμοποιείται.
 
 > Ολόκληρο το concept, η αγορά **και των δύο** domains και το live Under Construction
 > έγιναν μέσα σε **μία νύχτα** (13→14/08/2026). Ο bot που απαντάει ήρθε δύο μέρες

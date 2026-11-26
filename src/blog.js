@@ -285,6 +285,26 @@ export function renderPage({ items = [], topics = [] } = {}) {
 
   .wrap { max-width: 46rem; margin: 0 auto; }
 
+  /* Navigation, not a call to action: it borrows the card's border and the
+     soft text colour rather than the accent, so it reads as chrome above the
+     list instead of competing with it. The 2.75rem floor is the tap target —
+     the audience here is 50+ and often on a phone. */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    margin-bottom: 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    color: var(--fg-soft);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .back:hover,
+  .back:focus-visible { color: var(--fg); border-color: var(--accent); }
+
   .head { margin-bottom: 1.5rem; }
   .head h1 { font-size: 1.35rem; letter-spacing: -0.01em; }
   .head p { color: var(--fg-soft); font-size: 0.9rem; margin-top: 0.35rem; }
@@ -345,6 +365,15 @@ export function renderPage({ items = [], topics = [] } = {}) {
 </head>
 <body>
   <div class="wrap">
+    <!-- target="_top" and NOT history.back(). This page is framed by the portal
+         at askcarnivores.com/highlights/, so a plain link would load the portal
+         home INSIDE that frame (portal in portal) and history.back() would move
+         the frame rather than the page around it. _top leaves the frame and
+         loads the portal as the whole page; on the bare bot URL the same link
+         simply goes to the directory. Correct in both contexts — do not
+         "simplify" it to a script. -->
+    <a class="back" href="https://askcarnivores.com" target="_top">← Back to creators</a>
+
     <header class="head">
       <h1>Highlights</h1>
       <p>Picked by hand from the creators in the index.</p>
